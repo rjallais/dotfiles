@@ -920,7 +920,3 @@ def md5 [...files: string] {
     else if (which coreutils | is-not-empty) { ^coreutils md5sum ...$files | lines | where { is-not-empty } | parse "{hash}  {file}" | str trim }
 }
 
-# Bluefin MOTD
-if $nu.is-interactive and ($env.SYSEXTS_LOCKED? != "1") {
-    try { bluefin-cli motd show }
-}

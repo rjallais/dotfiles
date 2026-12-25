@@ -19,28 +19,6 @@ if [ -x /usr/bin/dircolors ]; then
     alias grep='grep --color=auto'
 fi
 
-# Modern CLI tool aliases (if available via mise/brew)
-if command -v lsd &> /dev/null; then
-    alias ls='lsd'
-    alias ll='ls -lgh'
-    alias la='ls -a'
-    alias lla='ls -lgha'
-    alias lt='ls --tree'
-fi
-
-if command -v bat &> /dev/null; then
-    alias cat='bat'
-fi
-
-if command -v rg &> /dev/null; then
-    alias grep='rg'
-fi
-
-# Disabled: fd flags differ from POSIX find (use `fd` directly)
-# if command -v fd &> /dev/null; then
-#     alias find='fd'
-# fi
-
 # Common aliases
 alias ..='cd ..'
 alias ...='cd ../..'
@@ -93,35 +71,59 @@ if [ -d "/opt/nanobrew/prefix/bin" ]; then
   esac
 fi
 
-# ubrew (guarded)
+# Homebrew (Linuxbrew / macOS) — preserves system binary precedence
+if [ -d "/home/linuxbrew/.linuxbrew/bin" ]; then
+    if [ -z "${HOMEBREW_PREFIX:-}" ]; then
+        export HOMEBREW_PREFIX="/home/linuxbrew/.linuxbrew"
+        export HOMEBREW_CELLAR="/home/linuxbrew/.linuxbrew/Cellar"
+        export HOMEBREW_REPOSITORY="/home/linuxbrew/.linuxbrew/Homebrew"
+        export INFOPATH="/home/linuxbrew/.linuxbrew/share/info:${INFOPATH:-}"
+    fi
+    case ":$PATH:" in
+        *":/home/linuxbrew/.linuxbrew/bin:"*) ;;
+        *) export PATH="$PATH:/home/linuxbrew/.linuxbrew/bin" ;;
+    esac
+    case ":$PATH:" in
+        *":/home/linuxbrew/.linuxbrew/sbin:"*) ;;
+        *) export PATH="$PATH:/home/linuxbrew/.linuxbrew/sbin" ;;
+    esac
+elif [ -d "/opt/homebrew/bin" ]; then
+    if [ -z "${HOMEBREW_PREFIX:-}" ]; then
+        export HOMEBREW_PREFIX="/opt/homebrew"
+        export HOMEBREW_CELLAR="/opt/homebrew/Cellar"
+        export HOMEBREW_REPOSITORY="/opt/homebrew"
+        export INFOPATH="/opt/homebrew/share/info:${INFOPATH:-}"
+    fi
+    case ":$PATH:" in
+        *":/opt/homebrew/bin:"*) ;;
+        *) export PATH="$PATH:/opt/homebrew/bin" ;;
+    esac
+    case ":$PATH:" in
+        *":/opt/homebrew/sbin:"*) ;;
+        *) export PATH="$PATH:/opt/homebrew/sbin" ;;
+    esac
+fi
+
+# ubrew (guarded — after Homebrew)
 _ubrew_bin_dir="/opt/ubrew/prefix/bin"
 case ":$PATH:" in
   *":$_ubrew_bin_dir:"*) :;;
   *)
     if [ -d "$_ubrew_bin_dir" ]; then
-      export PATH="$_ubrew_bin_dir:$PATH"
+      export PATH="$PATH:$_ubrew_bin_dir"
     fi
     ;;
 esac
 
-# pnpm
-export PNPM_HOME="$HOME/.local/share/pnpm"
-case ":$PATH:" in
-  *":$PNPM_HOME/bin:"*) ;;
-  *) export PATH="$PNPM_HOME/bin:$PATH" ;;
-esac
-
-# Bluefin CLI / Starship prompt
-# bluefin-cli MOTD suppressed to prevent terminal query hang in PTY wrappers
-# (bluefin-cli motd show sends ESC]11;? and ESC[6n that blocks ~10s)
+# Bluefin CLI shell experience
 if command -v bluefin-cli &> /dev/null; then
-    eval "$(BLUEFIN_SHELL_ENABLE_MOTD=0 bluefin-cli init bash | sed 's/export BLUEFIN_SHELL_ENABLE_MOTD=1/export BLUEFIN_SHELL_ENABLE_MOTD=0/')"
+    eval "$(bluefin-cli init bash)" # bluefin-cli shell-config
 elif command -v starship &> /dev/null; then
     eval "$(starship init bash)"
 fi
 
 # DigitalOcean Inference API key (for Grok CLI custom DO models)
-# Parse last valid non-empty OPENAI_API_KEY from ~/.hermes/.env without executing it (mirrors Nushell env.nu)
+# Parse last valid non-empty OPENAI_API_KEY from ~/.hermes/.env without executing it (mirrors Nushell config.nu)
 if [ -f "$HOME/.hermes/.env" ]; then
     _openai_key=""
     _re_assign='^[[:space:]]*(export[[:space:]]+)?OPENAI_API_KEY[[:space:]]*=[[:space:]]*(.+)$'
@@ -170,4 +172,35 @@ if command -v fnox &> /dev/null && [ -f "$HOME/.config/fnox/config.toml" ] && { 
     else
         eval "$(fnox -c "$HOME/.config/fnox/config.toml" export -f shell --if-missing ignore ARTIFICIAL_ANALYSIS_API_KEY NINEROUTER_KEY 2>/dev/null || true)"
     fi
+fi
+
+# Aube shims (npm, npx, pnpm, pnpx, yarn, yarnpkg) & global bin
+if [ -d "$HOME/.local/share/aube/bin" ]; then
+    case ":$PATH:" in
+        *":$HOME/.local/share/aube/bin:"*) ;;
+        *) export PATH="$PATH:$HOME/.local/share/aube/bin" ;;
+    esac
+fi
+if [ -d "$HOME/.local/share/aube/shims" ]; then
+    case ":$PATH:" in
+        *":$HOME/.local/share/aube/shims:"*) ;;
+        *) export PATH="$HOME/.local/share/aube/shims:$PATH" ;;
+    esac
+fi
+
+# Blood CLI shims (rg, fd, du, jq, awk) — first on PATH
+if [ -d "$HOME/.blood/shims" ]; then
+    case ":$PATH:" in
+        *":$HOME/.blood/shims:"*) ;;
+        *) export PATH="$HOME/.blood/shims:$PATH" ;;
+    esac
+fi
+
+# Modern CLI tool aliases (checked after PATH setup so non-login shells see mise/brew/blood)
+if command -v bat &> /dev/null; then
+    alias cat='bat'
+fi
+
+if command -v rg &> /dev/null; then
+    alias grep='rg'
 fi

@@ -54,9 +54,12 @@ if test -d /opt/nanobrew/prefix/bin
     fish_add_path /opt/nanobrew/prefix/bin
 end
 
-# add /opt/ubrew/prefix/bin to your PATH if it exists
+# add /opt/ubrew/prefix/bin to your PATH if it exists (after system binaries)
 if test -d /opt/ubrew/prefix/bin
-    fish_add_path /opt/ubrew/prefix/bin
+    if set -l idx (contains -i -- /opt/ubrew/prefix/bin $fish_user_paths)
+        set -e fish_user_paths[$idx]
+    end
+    fish_add_path --path --append --move /opt/ubrew/prefix/bin
 end
 
 # Initialize pixi completion if it's installed
@@ -74,11 +77,13 @@ if test -d /home/linuxbrew/.linuxbrew
     set -gx HOMEBREW_PREFIX /home/linuxbrew/.linuxbrew
     set -gx HOMEBREW_CELLAR /home/linuxbrew/.linuxbrew/Cellar
 
-    if test -d $HOMEBREW_PREFIX/bin
-        fish_add_path $HOMEBREW_PREFIX/bin
-    end
-    if test -d $HOMEBREW_PREFIX/sbin
-        fish_add_path $HOMEBREW_PREFIX/sbin
+    for d in $HOMEBREW_PREFIX/bin $HOMEBREW_PREFIX/sbin
+        if set -l idx (contains -i -- $d $fish_user_paths)
+            set -e fish_user_paths[$idx]
+        end
+        if test -d $d
+            fish_add_path --path --append --move $d
+        end
     end
 end
 
@@ -120,8 +125,20 @@ if command -q fnox; and test -f "$HOME/.config/fnox/config.toml"; and begin test
     end
 end
 
-# Bluefin MOTD & shell integration
+# Bluefin CLI shell experience
 if status is-interactive; and type -q bluefin-cli
-    bluefin-cli motd show
     bluefin-cli init fish | source # bluefin-cli shell-config
+end
+
+# Aube shims (npm, npx, pnpm, pnpx, yarn, yarnpkg) & global bin
+if test -d "$HOME/.local/share/aube/bin"
+    fish_add_path --path --append "$HOME/.local/share/aube/bin"
+end
+if test -d "$HOME/.local/share/aube/shims"
+    fish_add_path --prepend --move "$HOME/.local/share/aube/shims"
+end
+
+# Blood CLI shims (rg, fd, du, jq, awk) — first on PATH
+if test -d "$HOME/.blood/shims"
+    fish_add_path --prepend --move "$HOME/.blood/shims"
 end

@@ -2,7 +2,6 @@
 
 [dotfiles]
 "~/AppData/Roaming/nushell/config.nu" = { source = "../../dotfiles/AppData/Roaming/nushell/config.nu" }
-"~/AppData/Roaming/nushell/env.nu" = { source = "../../dotfiles/AppData/Roaming/nushell/env.nu" }
 "~/AppData/Local/television/config/config.toml" = { source = "../../dotfiles/.config/television/config.toml" }
 
 [bootstrap.packages]

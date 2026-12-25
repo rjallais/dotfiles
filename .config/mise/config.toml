@@ -14,16 +14,17 @@ aqua = "latest"
 "aqua:iawia002/lux" = "latest"
 "aqua:nats-io/natscli" = "latest"
 "aqua:twistedpair/google-cloud-sdk" = "latest"
-argc = "latest"
 atuin = "latest"
 aube = "latest"
 azure-cli = "latest"
-bitwarden = "latest"
+bat = "latest"
 bottom = "latest"
 bun = "latest"
+carapace = "latest"
 cargo-binstall = "latest"
+chezmoi = "latest"
 claude-code = "latest"
-cmake = "4.5.0"
+cmake = "4.5.2"
 codex = "latest"
 conan = "latest"
 "conda:ruby" = "latest"
@@ -33,86 +34,82 @@ crush = "latest"
 delta = "latest"
 difftastic = "latest"
 doctl = "latest"
-dust = "latest"
 edit = "latest"
 entire = "latest"
-eza = "latest"
-fd = "latest"
 fnox = "latest"
 github-cli = "latest"
 glab = "latest"
+grok = "latest"
 
 "github:AdguardTeam/AdGuardHome" = "latest"
+"github:Canop/bacon" = { version = "latest", os = ["linux"] }
 "github:Valkyrie00/bold-brew" = "latest"
 "github:aaif-goose/goose" = "latest"
 "github:abishekvashok/cmatrix" = "latest"
+"github:bitwarden/clients" = { version = "latest", version_prefix = "cli-v", asset_pattern = "bw-oss-{{ os() }}{{ arch(x64='', arm64='-arm64') }}-{{ version }}.zip" }
 "github:danielmiessler/fabric" = "latest"
 "github:lucasgelfond/zerobrew" = "latest"
 "github:neul-labs/stout" = "latest"
+"github:nijaru/kombrucha" = "latest"
 "github:pkgforge/soar" = "latest"
 "github:plyght/wax" = { version = "latest", os = ["linux", "macos"] }
 "github:rjallais/ubrew" = "latest"
-"github:webull-inc/webull-openapi-cli" = "1.0.8"
+"github:tuna-os/bluefin-cli" = "latest"
+"github:webull-inc/webull-openapi-cli" = "1.1.0"
 "github:xmake-io/xmake" = "latest"
 
 go = "latest"
 "go:github.com/go-delve/delve/cmd/dlv" = { version = "latest", os = ["linux", "macos"] }
-"go:github.com/tuna-os/bluefin-cli" = "latest"
 "go:golang.org/x/tools/gopls" = "latest"
 gup = "latest"
 hyperfine = "latest"
 java = "latest"
 julia = "latest"
-lsd = "latest"
 micro = "latest"
 node = "latest"
 odin = "latest"
-pnpm = "latest"
+oh-my-pi = "latest"
+python = "latest"
 qwen-code = "latest"
 rclone = "latest"
-ripgrep = "latest"
-ruff = "0.17.5"
+ruff = "0.17.8"
 rust = "latest"
 sd = "latest"
-sqlite = "3.54.1"
+sqlite = "3.55.0"
+starship = "latest"
 television = "latest"
 topgrade = "latest"
 usage = "latest"
 uv = "latest"
 yt-dlp = "latest"
 zig = "0.17.1"
+zoxide = "latest"
 
 amp = { version = "latest", allow_builds = ["@ampcode/cli"] }
 "npm:9router" = "latest"
+"npm:@alibaba-group/open-code-review" = "latest"
+"npm:@deepseek-ai/dsh" = "latest"
 "npm:@google/gemini-cli" = "latest"
 "npm:@google/stitch" = "latest"
 "npm:@jetbrains/junie" = "latest"
 "npm:@kilocode/cli" = "latest"
-"npm:@microsoft/inshellisense" = "latest"
 "npm:@opencode/cli" = { version = "latest", allow_builds = ["@opencode/cli"] }
-"npm:freebuff" = { version = "latest", trust_policy_excludes = ["freebuff@0.2.36"] }
+"npm:skills" = "latest"
 
+"pipx:freehand-ai" = "latest"
 "pipx:graphifyy" = "latest"
 "pipx:numpy" = "latest"
 "pipx:tldr" = "latest"
-"pipx:trash-cli" = "latest"
 "pypi:max" = "latest"
+"pypi:mini-swe-agent" = "latest"
+"pypi:miracodeai/mira" = "latest"
 "pypi:mojo" = "latest"
 "pypi:mojo-compiler" = "latest"
 
-"cargo:bacon" = { version = "latest", os = ["linux"] }
-"cargo:dysk" = { version = "latest", os = ["linux"] }
-"cargo:kombrucha" = "0.2.3"
-
+"aqua:Canop/dysk" = { version = "latest", os = ["linux"] }
 "aqua:jetify-com/devbox" = "latest"
 "aqua:syncthing/syncthing" = { version = "latest", os = ["linux"] }
-"aqua:BurntSushi/ripgrep" = { version = "latest", os = ["windows"] }
-"aqua:carapace-sh/carapace-bin" = { version = "latest", os = ["windows"] }
 "aqua:nushell/nushell" = { version = "latest", os = ["windows", "macos"] }
-"aqua:sharkdp/bat" = { version = "latest", os = ["windows"] }
-"aqua:sharkdp/fd" = { version = "latest", os = ["windows"] }
-"aqua:starship/starship" = { version = "latest", os = ["windows"] }
-"github:ajeetdsouza/zoxide" = { version = "latest", os = ["windows"] }
 
 [settings]
 experimental = true

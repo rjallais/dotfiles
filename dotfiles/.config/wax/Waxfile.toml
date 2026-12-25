@@ -1,9 +1,6 @@
 brew = [
 "nushell",
 "dash-shell",
-"starship",
-"zoxide",
-"atuin",
 "ca-certificates",
 "openssl@3",
 ]

@@ -37,7 +37,7 @@ curl https://mise.run | sh && ~/.local/bin/mise bootstrap \
 ~/.local/bin/mise run fish-plugins
 ```
 
-> **Existing Dotfiles Note:** `mise bootstrap` stops rather than overwriting conflicting regular files (such as a starter `~/.bashrc` or `~/.profile`), while `--skip-dirty` applies only to Git repositories under `[bootstrap.repos]`. Review conflicts with `MISE_CONFIG_DIR="$HOME/dotfiles/.config/mise" mise dot diff`, back up and move conflicting files aside before re-running bootstrap (and merge back any local settings from `~/.config/mise.bak`), or pass `--force-dotfiles` intentionally after backing them up. Nushell configuration targets **Nushell 0.110.0+** (`config.nu` header `0.117.0`), and `zen-filter.service` runs only when `~/.local/bin/zen-filter-bg` exists.
+> **Existing Dotfiles Note:** `mise bootstrap` stops rather than overwriting conflicting regular files (such as a starter `~/.bashrc` or `~/.profile`), while `--skip-dirty` applies only to Git repositories under `[bootstrap.repos]`. Review conflicts with `MISE_CONFIG_DIR="$HOME/dotfiles/.config/mise" mise dot diff`, back up and move conflicting files aside before re-running bootstrap (and merge back any local settings from `~/.config/mise.bak`), or pass `--force-dotfiles` intentionally after backing them up. Nushell configuration targets **Nushell 0.116.0+** (all config and env vars live in `config.nu`; `env.nu` is deprecated), and `zen-filter.service` runs only when `~/.local/bin/zen-filter-bg` exists.
 
 #### Windows (PowerShell)
 
@@ -63,11 +63,11 @@ $env:Path = "$miseBin;$env:Path"
 |---|---|
 | `.config/mise/miserc.toml` | Enables `auto_env = true` so OS overlays (`unix`, `linux`, `windows`) load automatically |
 | `.config/mise/config.toml` | Shared `[vars]`, `[tools]`, `[settings]`, cross-platform `[dotfiles]`, and `nu-autoload` task |
-| `.config/mise/config.unix.toml` | Unix shell configs, `[bootstrap.repos]` (`argc-completions`), Zsh activation, `post-tools` hook |
-| `.config/mise/config.linux.toml` | Linux desktop configs, `/etc/sysexts-manager` files (`[bootstrap.files]`), Homebrew formulae/casks, Flatpaks |
-| `.config/mise/config.windows.toml` | Windows `AppData/Roaming/nushell` dotfiles and `winget` packages |
-| `.config/mise/scripts/nu-autoload.nu` | Generates `$nu.data-dir/vendor/autoload/*.nu` integrations |
-| `dotfiles/` | Managed dotfile sources (plain paths + `.gitconfig.tera`) |
+| `.config/mise/config.unix.toml` | Unix shell configs (`.profile`, `.bashrc`, `.zshenv`, Fish, Nushell + `autoload/`), `setup-shims` task (`aube` without `node` + Blood CLI), Zsh activation, `post-tools` hook |
+| `.config/mise/config.linux.toml` | Linux `disable_tools` for Mise `nu`, desktop configs, `/etc/sysexts-manager` files (`[bootstrap.files]`), Homebrew formulae (incl. `anomalyco/tap` Blood CLI)/casks, Flatpaks |
+| `.config/mise/config.windows.toml` | Windows `AppData/Roaming/nushell/config.nu` dotfile and `winget` packages |
+| `.config/mise/scripts/nu-autoload.nu` | Generates `$nu.data-dir/vendor/autoload/*.nu` integrations and registers bundled Nushell plugins (`formats`, `gstat`, `inc`, `polars`, `query`) |
+| `dotfiles/` | Managed dotfile sources (plain paths, `autoload/{helpers,sysexts,zoxide-completions}.nu`, and `.gitconfig.tera`) |
 | `system/` | System-level configuration files managed via `[bootstrap.files]` |
 | `Brewfile` | Reference Homebrew bundle (mirrors `[bootstrap.packages]` in `config.linux.toml`) |
 
@@ -83,6 +83,7 @@ mise bootstrap status                  # Check status of packages, files, repos,
 mise dot diff                          # Preview dotfile symlink/template diffs
 mise dot apply                         # Deploy dotfiles
 mise install                           # Sync Mise tools
+mise run setup-shims                   # Configure aube (no node) & Blood CLI shims
 mise run brew-ublue                    # Install ublue-os/tap casks (custom cask DSL)
 mise run fish-plugins                  # Sync Fish plugins via Fisher
 ```

@@ -8,8 +8,8 @@ runtime = "podman"
 [commands]
 
 [post_commands]
-"Clean npm cache" = "npm cache clean --force"
-"Clean pnpm store" = "pnpm store prune"
+"Prune aube cache" = "aube cache prune"
+"Prune aube store" = "aube store prune"
 "Clean bun cache" = "rm -rf ~/.bun/install/cache"
 "Clean uv cache" = "uv cache clean"
 "Clean mise cache" = "mise cache clear"

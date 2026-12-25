@@ -3,26 +3,46 @@
 [dotfiles]
 "~/.bashrc" = { source = "../../dotfiles/.bashrc" }
 "~/.profile" = { source = "../../dotfiles/.profile" }
+"~/.zshenv" = { source = "../../dotfiles/.zshenv" }
 "~/.config/fish/config.fish" = { source = "../../dotfiles/.config/fish/config.fish" }
 "~/.config/fish/fish_plugins" = { source = "../../dotfiles/.config/fish/fish_plugins" }
 "~/.config/fish/conf.d/brew.fish" = { source = "../../dotfiles/.config/fish/conf.d/brew.fish" }
 "~/.config/fish/conf.d/github-token.fish" = { source = "../../dotfiles/.config/fish/conf.d/github-token.fish" }
 "~/.config/fish/conf.d/rustup.fish" = { source = "../../dotfiles/.config/fish/conf.d/rustup.fish" }
 "~/.config/nushell/config.nu" = { source = "../../dotfiles/.config/nushell/config.nu" }
-"~/.config/nushell/env.nu" = { source = "../../dotfiles/.config/nushell/env.nu" }
-"~/.config/nushell/uutils-prefer.nu" = { source = "../../dotfiles/.config/nushell/uutils-prefer.nu" }
+"~/.config/nushell/autoload/helpers.nu" = { source = "../../dotfiles/.config/nushell/autoload/helpers.nu" }
+"~/.config/nushell/autoload/zoxide-completions.nu" = { source = "../../dotfiles/.config/nushell/autoload/zoxide-completions.nu" }
 "~/.config/television/config.toml" = { source = "../../dotfiles/.config/television/config.toml" }
 "~/.config/wax/Waxfile.toml" = { source = "../../dotfiles/.config/wax/Waxfile.toml" }
-
-[bootstrap.repos]
-"~/.local/share/argc-completions" = { url = "https://github.com/sigoden/argc-completions.git" }
 
 [bootstrap.mise_shell_activate]
 # Bash and Fish already activate mise inside their managed dotfiles
 zsh = true
 
 [bootstrap.hooks]
-post-tools = { run = "mise run nu-autoload" }
+post-tools = { run = "mise run setup-shims || echo 'Warning: setup-shims failed' >&2; mise run nu-autoload" }
+
+[tasks.setup-shims]
+description = "Configure aube shims (without node) and Blood CLI shims"
+run = """
+mkdir -p "$HOME/.local/share/aube/bin"
+if command -v aube >/dev/null 2>&1; then
+    aube activate bash >/dev/null || echo "Warning: aube activate bash failed" >&2
+    rm -f "$HOME/.local/share/aube/shims/node"
+elif [ -x "$HOME/.local/share/mise/shims/aube" ]; then
+    "$HOME/.local/share/mise/shims/aube" activate bash >/dev/null || echo "Warning: aube activate bash failed" >&2
+    rm -f "$HOME/.local/share/aube/shims/node"
+fi
+if command -v blood-tools >/dev/null 2>&1; then
+    blood-tools shim --all || echo "Warning: blood-tools shim --all failed" >&2
+elif [ -x /home/linuxbrew/.linuxbrew/bin/blood-tools ]; then
+    /home/linuxbrew/.linuxbrew/bin/blood-tools shim --all || echo "Warning: blood-tools shim --all failed" >&2
+elif [ -x /opt/homebrew/bin/blood-tools ]; then
+    /opt/homebrew/bin/blood-tools shim --all || echo "Warning: blood-tools shim --all failed" >&2
+elif command -v brew >/dev/null 2>&1 && [ -x "$(brew --prefix)/bin/blood-tools" ]; then
+    "$(brew --prefix)/bin/blood-tools" shim --all || echo "Warning: blood-tools shim --all failed" >&2
+fi
+"""
 
 [tasks.fish-plugins]
 description = "Install Fisher and sync Fish plugins from fish_plugins"

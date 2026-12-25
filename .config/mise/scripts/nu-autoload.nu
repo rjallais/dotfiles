@@ -66,10 +66,10 @@ if $mise_out.exit_code == 0 and ($mise_out.stdout | str trim | is-not-empty) {
     exit 1
 }
 
-render-init "starship" "starship" "aqua:starship/starship" ["init" "nu"] ($autoload_dir | path join "starship.nu") | ignore
-render-init "zoxide" "zoxide" "github:ajeetdsouza/zoxide" ["init" "nushell"] ($autoload_dir | path join "zoxide.nu") | ignore
+render-init "starship" "starship" "starship" ["init" "nu"] ($autoload_dir | path join "starship.nu") | ignore
+render-init "zoxide" "zoxide" "zoxide" ["init" "nushell"] ($autoload_dir | path join "zoxide.nu") | ignore
 render-init "atuin" "atuin" "atuin" ["init" "nu"] ($autoload_dir | path join "atuin.nu") | ignore
-render-init "carapace" "carapace" "aqua:carapace-sh/carapace-bin" ["_carapace" "nushell"] ($autoload_dir | path join "carapace.nu") | ignore
+render-init "carapace" "carapace" "carapace" ["_carapace" "nushell"] ($autoload_dir | path join "carapace.nu") | ignore
 
 let brew_target = ($autoload_dir | path join "brew.nu")
 if ("/home/linuxbrew/.linuxbrew/bin" | path exists) {
@@ -80,17 +80,22 @@ if ("/home/linuxbrew/.linuxbrew/bin" | path exists) {
     write-atomic $brew_target "# Homebrew not present on this platform\n"
 }
 
-let home = ($env.HOME? | default $env.USERPROFILE?)
-if $home != null {
-    let argc_root = ($home | path join ".local" "share" "argc-completions")
-    if ($argc_root | path exists) {
-        with-env {
-            ARGC_COMPLETIONS_ROOT: $argc_root
-            ARGC_COMPLETIONS_PATH: $"($argc_root)/completions/linux:($argc_root)/completions"
-        } {
-            render-init "argc-completions" "argc" "argc" ["--argc-completions" "nushell"] ($autoload_dir | path join "argc-completions.nu") | ignore
+let plugin_config = ($nu.default-config-dir | path join "plugin.msgpackz")
+let nu_bin_dir = ($nu.current-exe | path dirname)
+let exe_ext = if $nu.os-info.name == "windows" { ".exe" } else { "" }
+mkdir $nu.default-config-dir
+for name in [formats gstat inc polars query] {
+    let bin = ($nu_bin_dir | path join $"nu_plugin_($name)($exe_ext)")
+    if ($bin | path exists) {
+        try { plugin add --plugin-config $plugin_config $bin } catch {|err|
+            print -e $"Warning: failed to register plugin ($name): ($err.msg)"
         }
     }
+}
+
+let bluefin_nu = ($nu.default-config-dir | path join "bluefin-cli.nu")
+if $nu.os-info.name != "windows" and (not ($bluefin_nu | path exists)) and (which bluefin-cli | is-not-empty) {
+    render-init "bluefin-cli" "bluefin-cli" "github:tuna-os/bluefin-cli" ["init" "nu"] $bluefin_nu | ignore
 }
 
 print "Nushell autoload scripts refreshed"

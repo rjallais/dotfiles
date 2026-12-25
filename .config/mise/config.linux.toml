@@ -1,6 +1,10 @@
 # Linux (Bazzite / Fedora Atomic) Mise bootstrap configuration
 
+[settings]
+disable_tools = ["nu", "nushell", "aqua:nushell/nushell"]
+
 [dotfiles]
+"~/.config/nushell/autoload/sysexts.nu" = { source = "../../dotfiles/.config/nushell/autoload/sysexts.nu" }
 "~/.config/ghostty/config" = { source = "../../dotfiles/.config/ghostty/config" }
 "~/.config/ghostty/config.ghostty" = { source = "../../dotfiles/.config/ghostty/config.ghostty" }
 "~/.config/zed/settings.json" = { source = "../../dotfiles/.config/zed/settings.json" }
@@ -41,6 +45,7 @@ group = "root"
 mode = "0644"
 
 [bootstrap.brew.taps]
+"anomalyco/tap" = "https://github.com/anomalyco/homebrew-tap.git"
 "hashicorp/tap" = "https://github.com/hashicorp/homebrew-tap.git"
 "ublue-os/tap" = "https://github.com/ublue-os/homebrew-tap.git"
 "ublue-os/experimental-tap" = "https://github.com/ublue-os/homebrew-experimental-tap.git"
@@ -49,9 +54,13 @@ mode = "0644"
 # Homebrew explicit leaf formulae
 "brew:actionlint" = "latest"
 "brew:age" = "latest"
-"brew:atuin" = "latest"
+"brew:anomalyco/tap/bcsv" = "latest"
+"brew:anomalyco/tap/bdiff" = "latest"
+"brew:anomalyco/tap/blood-tools" = "latest"
+"brew:anomalyco/tap/bpm" = "latest"
+"brew:anomalyco/tap/bsort" = "latest"
+"brew:anomalyco/tap/btoml" = "latest"
 "brew:awscli" = "latest"
-"brew:bat" = "latest"
 "brew:bison" = "latest"
 "brew:cask" = "latest"
 "brew:cowsay" = "latest"
@@ -68,18 +77,14 @@ mode = "0644"
 "brew:libadwaita" = "latest"
 "brew:lua" = "latest"
 "brew:nushell" = "latest"
-"brew:odin" = "latest"
 "brew:osqp" = "latest"
 "brew:pass" = "latest"
 "brew:patchelf" = "latest"
 "brew:perl" = "latest"
 "brew:sl" = "latest"
-"brew:starship" = "latest"
 "brew:swift" = "latest"
 "brew:taproom" = "latest"
 "brew:tree" = "latest"
-"brew:wget" = "latest"
-"brew:zoxide" = "latest"
 
 # Homebrew casks (apps & Nerd Fonts supported natively by mise's cask driver;
 # ublue-os/tap casks use custom DSL like on_arch_conditional and live in `[tasks.brew-ublue]` / `Brewfile`)

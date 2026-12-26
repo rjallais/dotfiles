@@ -1,0 +1,13 @@
+[Unit]
+Description=Kanata keyboard remapper (Akko 5075S)
+After=default.target
+
+[Service]
+Type=simple
+ExecStartPre=/bin/sh -c 'for p in /home/linuxbrew/.linuxbrew/bin/kanata "%h/.linuxbrew/bin/kanata" "%h/.local/bin/kanata"; do if [ -x "$p" ]; then exec "$p" --check --cfg "%h/.config/kanata/kanata.kbd"; fi; done; exec kanata --check --cfg "%h/.config/kanata/kanata.kbd"'
+ExecStart=/bin/sh -c 'for p in /home/linuxbrew/.linuxbrew/bin/kanata "%h/.linuxbrew/bin/kanata" "%h/.local/bin/kanata"; do if [ -x "$p" ]; then exec "$p" --no-wait --cfg "%h/.config/kanata/kanata.kbd"; fi; done; exec kanata --no-wait --cfg "%h/.config/kanata/kanata.kbd"'
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=default.target

@@ -19,6 +19,7 @@ disable_tools = ["nu", "nushell", "aqua:nushell/nushell"]
 "~/.config/systemd/user/syncthing.service.d/override-exec.conf" = { source = "../../dotfiles/.config/systemd/user/syncthing.service.d/override-exec.conf" }
 "~/.config/systemd/user/syncthing.service.d/restart.conf" = { source = "../../dotfiles/.config/systemd/user/syncthing.service.d/restart.conf" }
 "~/.config/systemd/user/zen-filter.service" = { source = "../../dotfiles/.config/systemd/user/zen-filter.service" }
+"~/.config/systemd/user/kanata.service" = { source = "../../dotfiles/.config/systemd/user/kanata.service" }
 
 [bootstrap.files."/etc/sysexts-manager/google-chrome.conf"]
 source = "../../system/etc/sysexts-manager/google-chrome.conf"
@@ -73,6 +74,7 @@ mode = "0644"
 "brew:hello" = "latest"
 "brew:jq" = "latest"
 "brew:just" = "latest"
+"brew:kanata" = "latest"
 "brew:le" = "latest"
 "brew:libadwaita" = "latest"
 "brew:lua" = "latest"
@@ -200,4 +202,32 @@ brew install --cask \
     ublue-os/tap/bluefin-wallpapers \
     ublue-os/tap/bluefin-wallpapers-extra \
     ublue-os/tap/framework-wallpapers
+"""
+
+[tasks.kanata-check]
+description = "Validate Kanata configuration syntax"
+run = """
+cfg="$HOME/.config/kanata/kanata.kbd"
+if command -v kanata >/dev/null 2>&1; then
+    kanata --check --cfg "$cfg"
+elif [ -x /home/linuxbrew/.linuxbrew/bin/kanata ]; then
+    /home/linuxbrew/.linuxbrew/bin/kanata --check --cfg "$cfg"
+elif [ -x "$HOME/.linuxbrew/bin/kanata" ]; then
+    "$HOME/.linuxbrew/bin/kanata" --check --cfg "$cfg"
+else
+    echo "kanata not found in PATH, /home/linuxbrew/.linuxbrew/bin/kanata, or $HOME/.linuxbrew/bin/kanata" >&2
+    exit 1
+fi
+"""
+
+[tasks.kanata-reload]
+description = "Validate Kanata config, reload systemd units, and restart kanata.service"
+run = """
+mise run kanata-check && systemctl --user daemon-reload && systemctl --user restart kanata.service
+"""
+
+[tasks.akko-dump]
+description = "Double-read and print the Akko 5075S hardware keymatrix (no flash writes)"
+run = """
+python3 "{{ get_env(name='MISE_CONFIG_DIR', default=config_root ~ '/.config/mise') }}/scripts/akko-5075s.py" dump
 """

@@ -3,10 +3,12 @@
 [dotfiles]
 "~/AppData/Roaming/nushell/config.nu" = { source = "../../dotfiles/AppData/Roaming/nushell/config.nu" }
 "~/AppData/Local/television/config/config.toml" = { source = "../../dotfiles/.config/television/config.toml" }
+"~/AppData/Roaming/kanata/kanata.kbd" = { source = "../../dotfiles/.config/kanata/kanata.kbd" }
 
 [bootstrap.packages]
 "winget:Nushell.Nushell" = "latest"
 "winget:JetBrains.NerdFonts.JetBrainsMono" = "latest"
+"winget:jtroo.kanata_gui" = "latest"
 
 [bootstrap.hooks]
 post-tools = { run = "mise run nu-autoload" }
@@ -14,3 +16,45 @@ post-tools = { run = "mise run nu-autoload" }
 [tasks.nu-autoload]
 description = "Generate Nushell vendor/autoload integration scripts on Windows"
 run = 'mise exec aqua:nushell/nushell -- nu "{{ get_env(name="MISE_CONFIG_DIR", default=config_root ~ "\\.config\\mise") }}\scripts\nu-autoload.nu"'
+
+[tasks.kanata-win-autostart]
+description = "Create Windows Startup shortcut for Kanata GUI"
+shell = "powershell -NoProfile -Command"
+run = '''
+$exeNames = if ($env:PROCESSOR_ARCHITECTURE -eq "ARM64") {
+    @("kanata_windows_gui_winIOv2_arm64", "kanata_windows_gui_winIOv2_x64")
+} else {
+    @("kanata_windows_gui_winIOv2_x64")
+}
+$exePath = $null
+foreach ($exeName in $exeNames) {
+    $cmd = Get-Command $exeName -ErrorAction SilentlyContinue
+    if ($cmd) { $exePath = $cmd.Source; break }
+    $linkCandidate = Join-Path $env:LOCALAPPDATA "Microsoft\WinGet\Links\$exeName.exe"
+    if (Test-Path -LiteralPath $linkCandidate) { $exePath = $linkCandidate; break }
+    $pkgRoot = Join-Path $env:LOCALAPPDATA "Microsoft\WinGet\Packages"
+    $found = Get-ChildItem -Path $pkgRoot -Filter "$exeName.exe" -Recurse -ErrorAction SilentlyContinue |
+        Where-Object { $_.DirectoryName -like "*jtroo.kanata_gui*" } |
+        Select-Object -First 1
+    if ($found) { $exePath = $found.FullName; break }
+}
+if (-not $exePath) {
+    Write-Error "Could not locate any of ($($exeNames -join ', ')) (.exe); install jtroo.kanata_gui via winget first."
+    exit 1
+}
+$cfgDir = Join-Path $env:APPDATA "kanata"
+$cfgPath = Join-Path $cfgDir "kanata.kbd"
+if (-not (Test-Path -LiteralPath $cfgPath)) {
+    Write-Error "Missing $cfgPath. Run 'mise dot apply' (or 'mise bootstrap') first to deploy the Kanata config."
+    exit 1
+}
+$startupDir = [Environment]::GetFolderPath("Startup")
+$shortcutPath = Join-Path $startupDir "kanata.lnk"
+$ws = New-Object -ComObject WScript.Shell
+$sc = $ws.CreateShortcut($shortcutPath)
+$sc.TargetPath = $exePath
+$sc.Arguments = "--cfg `"$cfgPath`" -n"
+$sc.WorkingDirectory = $cfgDir
+$sc.Save()
+Write-Host "Created Startup shortcut: $shortcutPath -> $exePath"
+'''

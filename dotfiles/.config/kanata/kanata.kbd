@@ -1,0 +1,181 @@
+;; Kanata config for Akko 5075S (3151:4010, Layout A) + stock br-abnt2 (Linux + Windows)
+;; Requires ZERO custom XKB on Linux and ZERO custom .klc on Windows.
+;; Bare TTY / other PC fallback: Akko Layout A + stock br-abnt2 already gives native
+;; split layout + Shift|Win|Alt bottom row + home-row Ctrl with no Kanata running.
+;;
+;; Panic-kill at any time: hold Left Ctrl + Space + Escape
+;; Live reload config: hold Nav (old Left Shift) + Escape
+
+(defcfg
+  process-unmapped-keys yes
+  ;; Linux: grab only Akko 5075S and stay alive for hotplug / boot without board attached
+  linux-dev-names-include (
+    "ROYUAN Akko Keyboard"
+  )
+  linux-continue-if-no-devs-found yes
+  ;; Windows: prevent synthetic LCtrl from AltGr (ralt) firing @bsp_ctl on stock pt-BR ABNT2
+  windows-altgr cancel-lctl-press
+)
+
+;; Keys as EMITTED by Akko 5075S Layout A hardware remap:
+;; - Physical Caps Lock emits `lctl`
+;; - Physical Left Shift emits `ralt` (AltGr)
+;; - Top-left row-1 key (left of 0) emits `caps`
+;; - Bottom row emits natively: lsft | lmet | lalt | spc | rsft | (Fn) | rctl
+;;   (`lmet` and `lalt` stay unmapped so they pass through natively with zero latency)
+(defsrc
+  esc
+  caps
+  tab
+  lctl            ;; home-row Ctrl (physical Caps Lock)
+  ralt            ;; old Left Shift (unified Esc / Nav / AltGr Level 3)
+  lsft            ;; bottom-left Shift (native hardware LShift in Layout A)
+  spc             ;; Spacebar
+  rsft            ;; right thumb key (next to Space)
+  f2 f3           ;; F2/F3 -> YouTube speed down/up (< / > = S-, / S-.); nav+F2/F3 restores F2/F3
+  home pgup pgdn end ;; right-edge nav column: PgUp/PgDn -> workspace L/R; nav+Home/End -> PgUp/PgDn
+  1 2 3 4 5 6 7 8 9 0 ;; number row (0/9 get </> on Shift; nav+1..0 -> AltGr Level 3)
+  q w e r t       ;; left-hand nav top row
+  a s d f g       ;; left-hand nav home row
+  z x c v b       ;; left-hand editing + window switch row in nav layer
+  i j k l u o y h ;; right-hand nav bonus (works alongside WASD)
+  grv ] \ / 102d , . ro ;; paired brackets ()[]{}, quotes '", ?/|, ,/; ./: and /\ on stock br-abnt2
+)
+
+(defvar
+  tap-time      180
+  hold-time     200
+  spc-hold-time 220 ;; tune up to 240-250 if fast Space+letter rolls trigger Shift
+  spc-idle-time 120 ;; fast typing within 120ms resolves Space immediately as tap (prevents ghost Shift)
+)
+
+(defalias
+  ;; Home-row Ctrl: tap = Backspace, hold = Ctrl
+  bsp_ctl (tap-hold-release $tap-time $hold-time bspc lctl)
+
+  ;; Unified Esc / Nav / AltGr-Level-3 key (old Left Shift):
+  ;;   Tap  = Esc
+  ;;   Hold = nav layer
+  esc_nav (tap-hold-release $tap-time $hold-time esc (layer-while-held nav))
+
+  ;; Bottom-left Shift: tap = one-shot Shift (re-tap cancels), hold = normal Shift
+  os_sft (one-shot-release-pcancel 1500 lsft)
+
+  ;; Spacebar: tap = Space, hold = Left Shift (prior-idle avoids roll misfires)
+  spc_sft (tap-hold-release $tap-time $spc-hold-time spc lsft (require-prior-idle $spc-idle-time))
+
+  ;; Meh key (Ctrl+Alt+Shift) — matches Tern pane focus (Ctrl+Alt+Shift+Arrow) natively
+  meh (multi lctl lalt lsft)
+
+  ;; Right thumb key (next to Space): tap = Ctrl+Backspace (delete word), hold = Meh
+  wdel_meh (tap-hold-release $tap-time $hold-time C-bspc @meh)
+
+  ;; Portuguese stock br-abnt2-aware Caps Word:
+  ;;   Shifts a-z, `;` (ç -> Ç), and `-` (- -> _ for SNAKE_CASE)
+  ;;   Keeps digits, Backspace, Delete, and Arrows active without shifting them
+  cw (caps-word-custom-toggle 2000
+       (a b c d e f g h i j k l m n o p q r s t u v w x y z ; -)
+       (0 1 2 3 4 5 6 7 8 9 kp0 kp1 kp2 kp3 kp4 kp5 kp6 kp7 kp8 kp9 bspc del up down left rght))
+
+  ;; Paired symbols on stock br-abnt2 (pure Shift only; Ctrl/Alt/Super/Meh/AltGr pass raw scancode):
+  ;;   0 / <        (Row 1 left of 1)
+  k_0   (switch
+          ((and (or lsft rsft) (not lctl rctl lalt ralt lmet rmet))) S-, break
+          () 0 break)
+  ;;   9 / >        (Row 1 right of 8)
+  k_9   (switch
+          ((and (or lsft rsft) (not lctl rctl lalt ralt lmet rmet))) S-. break
+          () 9 break)
+  ;;   { / }        (Row 2 center-left, hw: grv)
+  k_lcb (switch
+          ((and (or lsft rsft) (not lctl rctl lalt ralt lmet rmet))) S-\ break
+          ((not lctl rctl lalt ralt lmet rmet)) S-] break
+          () grv break)
+  ;;   ( / )        (Row 3 center-left, hw: ])
+  k_lpr (switch
+          ((and (or lsft rsft) (not lctl rctl lalt ralt lmet rmet))) S-0 break
+          ((not lctl rctl lalt ralt lmet rmet)) S-9 break
+          () ] break)
+  ;;   [ / ]        (Row 4 center-left, hw: \)
+  k_lbr (switch
+          ((and (or lsft rsft) (not lctl rctl lalt ralt lmet rmet))) (unshift \) break
+          ((not lctl rctl lalt ralt lmet rmet)) ] break
+          () \ break)
+  ;;   ' / "        (Row 4 center-right, hw: /)
+  k_quo (switch
+          ((and (or lsft rsft) (not lctl rctl lalt ralt lmet rmet))) S-grv break
+          ((not lctl rctl lalt ralt lmet rmet)) grv break
+          () / break)
+  ;;   ? / |        (Row 4 left of Z, hw: 102d; shifted | matches bare TTY!)
+  k_qmk (switch
+          ((and (or lsft rsft) (not lctl rctl lalt ralt lmet rmet))) S-102d break
+          ((not lctl rctl lalt ralt lmet rmet)) S-ro break
+          () 102d break)
+  ;;   , / ;        (Row 4 comma; Meh+, passes through untouched)
+  k_com (switch
+          ((and (or lsft rsft) (not lctl rctl lalt ralt lmet rmet))) (unshift /) break
+          () , break)
+  ;;   . / :        (Row 4 period; Meh+. passes through untouched)
+  k_dot (switch
+          ((and (or lsft rsft) (not lctl rctl lalt ralt lmet rmet))) S-/ break
+          () . break)
+  ;;   / / \        (Row 4 ABNT_C1; Ctrl+/ passes through untouched)
+  k_sls (switch
+          ((and (or lsft rsft) (not lctl rctl lalt ralt lmet rmet))) (unshift 102d) break
+          () ro break)
+)
+
+(deflayer base
+  esc
+  caps
+  tab
+  @bsp_ctl
+  @esc_nav
+  @os_sft
+  @spc_sft
+  @wdel_meh
+  S-, S-.
+  home C-M-left C-M-rght end
+  1 2 3 4 5 6 7 8 @k_9 @k_0
+  q w e r t
+  a s d f g
+  z x c v b
+  i j k l u o y h
+  @k_lcb @k_lpr @k_lbr @k_quo @k_qmk @k_com @k_dot @k_sls
+)
+
+;; Hold @esc_nav (old Left Shift) for unified Nav + Workspaces + Tabs + Editing + AltGr Level 3:
+;;   Esc        -> Live-reload kanata config (lrld)
+;;   Caps       -> Toggle stock br-abnt2-aware Caps Word (@cw)
+;;   Tab        -> Super+Tab (app switcher / Windows Task View)
+;;   Space      -> Enter (confirm menus/autocomplete/commands without pinky reach)
+;;   Right thumb (rsft) -> Left Ctrl (enables Ctrl+Arrow & Ctrl+Shift+Arrow on home row!)
+;;   Home / End -> PgUp / PgDn (preserves Shift+Home/End text selection on base)
+;;   Number row -> AltGr+1..0 (¹ ² ³ £ ¢ ¬ { [ ] })
+;;   WASD       -> Up/Left/Down/Right | Q/E -> Home/End
+;;   R / F      -> Ctrl+Super+Left / Ctrl+Super+Right (add Shift to move window!)
+;;   T / G      -> Ctrl+Shift+Tab / Ctrl+Tab (prev/next browser & IDE tab)
+;;   Z/X/C/V    -> Ctrl+Backspace / Backspace / Delete / Ctrl+Delete
+;;   B          -> Alt+Tab (quick-toggle last window)
+;;   IJKL       -> Up/Left/Down/Right | U/O -> Home/End | Y/H -> PgUp/PgDn
+(deflayer nav
+  lrld
+  @cw
+  M-tab
+  _
+  _
+  _
+  ret
+  lctl
+  f2 f3
+  pgup _ _ pgdn
+  RA-1 RA-2 RA-3 RA-4 RA-5 RA-6 RA-7 RA-8 RA-9 RA-0
+  home up end C-M-left C-S-tab
+  left down rght C-M-rght C-tab
+  C-bspc bspc del C-del A-tab
+  up left down rght home end pgup pgdn
+  _ _ _ _ _ _ _ _
+)
+
+;; Optional per-machine overrides (ignored cleanly if absent)
+(include local.kbd)

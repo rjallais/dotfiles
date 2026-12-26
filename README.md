@@ -63,11 +63,12 @@ $env:Path = "$miseBin;$env:Path"
 |---|---|
 | `.config/mise/miserc.toml` | Enables `auto_env = true` so OS overlays (`unix`, `linux`, `windows`) load automatically |
 | `.config/mise/config.toml` | Shared `[vars]`, `[tools]`, `[settings]`, cross-platform `[dotfiles]`, and `nu-autoload` task |
-| `.config/mise/config.unix.toml` | Unix shell configs (`.profile`, `.bashrc`, `.zshenv`, Fish, Nushell + `autoload/`), `setup-shims` task (`aube` without `node` + Blood CLI), Zsh activation, `post-tools` hook |
-| `.config/mise/config.linux.toml` | Linux `disable_tools` for Mise `nu`, desktop configs, `/etc/sysexts-manager` files (`[bootstrap.files]`), Homebrew formulae (incl. `anomalyco/tap` Blood CLI)/casks, Flatpaks |
-| `.config/mise/config.windows.toml` | Windows `AppData/Roaming/nushell/config.nu` dotfile and `winget` packages |
+| `.config/mise/config.unix.toml` | Unix shell configs (`.profile`, `.bashrc`, `.zshenv`, Fish, Nushell + `autoload/`), shared `kanata.kbd`, `setup-shims` task (`aube` without `node` + Blood CLI), Zsh activation, `post-tools` hook |
+| `.config/mise/config.linux.toml` | Linux `disable_tools` for Mise `nu`, desktop configs, `kanata.service`, `akko-dump` task, `/etc/sysexts-manager` files (`[bootstrap.files]`), Homebrew formulae (incl. `kanata` & `anomalyco/tap` Blood CLI)/casks, Flatpaks |
+| `.config/mise/config.windows.toml` | Windows `AppData/Roaming/nushell/config.nu`, `AppData/Roaming/kanata/kanata.kbd`, `winget` packages (incl. `jtroo.kanata_gui`), and `kanata-win-autostart` task |
 | `.config/mise/scripts/nu-autoload.nu` | Generates `$nu.data-dir/vendor/autoload/*.nu` integrations and registers bundled Nushell plugins (`formats`, `gstat`, `inc`, `polars`, `query`) |
-| `dotfiles/` | Managed dotfile sources (plain paths, `autoload/{helpers,sysexts,zoxide-completions}.nu`, and `.gitconfig.tera`) |
+| `.config/mise/scripts/akko-5075s.py` | Zero-dependency Linux `hidraw` tool to dump, back up, restore, and flash Akko 5075S (`3151:4010`, `device_id 1509`) Layout A |
+| `dotfiles/` | Managed dotfile sources (plain paths, `autoload/{helpers,sysexts,zoxide-completions}.nu`, `kanata/kanata.kbd`, and `.gitconfig.tera`) |
 | `system/` | System-level configuration files managed via `[bootstrap.files]` |
 | `Brewfile` | Reference Homebrew bundle (mirrors `[bootstrap.packages]` in `config.linux.toml`) |
 
@@ -86,4 +87,8 @@ mise install                           # Sync Mise tools
 mise run setup-shims                   # Configure aube (no node) & Blood CLI shims
 mise run brew-ublue                    # Install ublue-os/tap casks (custom cask DSL)
 mise run fish-plugins                  # Sync Fish plugins via Fisher
+mise run kanata-check                  # Validate Kanata config syntax (Linux)
+mise run kanata-reload                 # Validate & restart kanata.service (Linux)
+mise run akko-dump                     # Inspect Akko 5075S hardware matrix (read-only)
+mise run kanata-win-autostart          # Create Windows Startup shortcut for Kanata GUI
 ```

@@ -14,6 +14,7 @@
 "~/.config/nushell/autoload/zoxide-completions.nu" = { source = "../../dotfiles/.config/nushell/autoload/zoxide-completions.nu" }
 "~/.config/television/config.toml" = { source = "../../dotfiles/.config/television/config.toml" }
 "~/.config/wax/Waxfile.toml" = { source = "../../dotfiles/.config/wax/Waxfile.toml" }
+"~/.config/kanata/kanata.kbd" = { source = "../../dotfiles/.config/kanata/kanata.kbd" }
 
 [bootstrap.mise_shell_activate]
 # Bash and Fish already activate mise inside their managed dotfiles

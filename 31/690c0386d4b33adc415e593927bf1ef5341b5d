@@ -1,0 +1,28 @@
+.config/mise/config.linux.toml
+  h_5f9163df4afaee 23-27,41-42,47-48
+dotfiles/.config/mira/config.yaml
+  h_5f9163df4afaee 1-11
+dotfiles/.config/systemd/user/rclone-gdrive.service
+  h_5f9163df4afaee 1-20
+dotfiles/.local/bin/mira
+  h_5f9163df4afaee 1-58
+dotfiles/.local/bin/mira-devin-shim
+  h_5f9163df4afaee 1-156
+dotfiles/.local/bin/netbird
+  h_5f9163df4afaee 1-50
+system/etc/containers/systemd/netbird.container
+  h_5f9163df4afaee 1-31
+system/etc/sysctl.d/90-netbird.conf
+  h_5f9163df4afaee 1-3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "31690c0386d4b33adc415e593927bf1ef5341b5d",
+  "prompts": {},
+  "humans": {
+    "h_5f9163df4afaee": {
+      "author": "René Jallais <commits@jallais.dev>"
+    }
+  }
+}

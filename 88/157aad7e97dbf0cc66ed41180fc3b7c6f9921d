@@ -1,0 +1,28 @@
+.config/mise/config.linux.toml
+  h_5f9163df4afaee 22,77,206-233
+.config/mise/config.unix.toml
+  h_5f9163df4afaee 17
+.config/mise/config.windows.toml
+  h_5f9163df4afaee 6,11,19-60
+.config/mise/scripts/akko-5075s.py
+  h_5f9163df4afaee 1-648
+Brewfile
+  h_5f9163df4afaee 31
+README.md
+  h_5f9163df4afaee 66-68,70-71,90-93
+dotfiles/.config/kanata/kanata.kbd
+  h_5f9163df4afaee 1-181
+dotfiles/.config/systemd/user/kanata.service
+  h_5f9163df4afaee 1-13
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "88157aad7e97dbf0cc66ed41180fc3b7c6f9921d",
+  "prompts": {},
+  "humans": {
+    "h_5f9163df4afaee": {
+      "author": "René Jallais <commits@jallais.dev>"
+    }
+  }
+}

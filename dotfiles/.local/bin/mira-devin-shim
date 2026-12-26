@@ -7,14 +7,15 @@ import json
 import os
 import pwd
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
 
 DEFAULT_MODEL = "swe-2-flash-medium"
-# Deny all file and shell tools so untrusted diffs/prompts cannot read or write
-# host files even if the user's real ~/.config/devin/config.json grants access.
+# Deny all local, filesystem, shell, skill, and web tools so untrusted diffs/prompts
+# cannot read/write host files, exfiltrate data, or loop on tool calls.
 _READ_ONLY_CONFIG = {
     "permissions": {
         "deny": [
@@ -28,9 +29,27 @@ _READ_ONLY_CONFIG = {
             "MultiEdit(**)",
             "Read(**)",
             "read",
+            "grep",
+            "find_file_by_name",
+            "web_search",
+            "WebSearch(**)",
+            "webfetch",
+            "WebFetch(**)",
+            "skill",
+            "Skill(**)",
+            "notebook_read",
+            "NotebookRead(**)",
+            "notebook_edit",
+            "NotebookEdit(**)",
+            "run_subagent",
         ]
     }
 }
+_NO_TOOLS_PREAMBLE = (
+    "IMPORTANT: All local, filesystem, shell, skill, and web tools are disabled "
+    "for this single-shot review. Do NOT call any tools; answer directly from "
+    "the prompt content below.\n\n"
+)
 
 
 def _parse_args(argv: list[str]) -> tuple[str, str | None]:
@@ -72,6 +91,26 @@ def _find_devin(real_home: Path) -> str:
     sys.exit("mira-devin-shim: devin executable not found in PATH or Homebrew")
 
 
+def _terminate_process_group(proc: subprocess.Popen[str]) -> None:
+    if proc.poll() is not None:
+        return
+    try:
+        os.killpg(proc.pid, signal.SIGTERM)
+    except ProcessLookupError:
+        return
+    try:
+        proc.wait(timeout=2)
+    except subprocess.TimeoutExpired:
+        try:
+            os.killpg(proc.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+        try:
+            proc.wait(timeout=2)
+        except subprocess.TimeoutExpired:
+            pass
+
+
 def main() -> int:
     model, output_path = _parse_args(sys.argv[1:])
     prompt = sys.stdin.read()
@@ -103,7 +142,7 @@ def main() -> int:
         config_path.chmod(0o600)
 
         prompt_path = tmp_path / "prompt.txt"
-        prompt_path.write_text(prompt, encoding="utf-8")
+        prompt_path.write_text(_NO_TOOLS_PREAMBLE + prompt, encoding="utf-8")
         prompt_path.chmod(0o600)
 
         env = os.environ.copy()
@@ -121,7 +160,6 @@ def main() -> int:
             "false",
             "--permission-mode",
             "normal",
-            "--sandbox",
             "--config",
             str(config_path),
             "--model",
@@ -129,26 +167,50 @@ def main() -> int:
             "--prompt-file",
             str(prompt_path),
         ]
-        proc = subprocess.run(
-            cmd,
-            stdin=subprocess.DEVNULL,
-            capture_output=True,
-            text=True,
-            env=env,
-            check=False,
-        )
+
+        proc: subprocess.Popen[str] | None = None
+        interrupted_signal: int | None = None
+
+        def _handle_signal(signum: int, _frame: object) -> None:
+            nonlocal interrupted_signal
+            interrupted_signal = signum
+            if proc is not None:
+                _terminate_process_group(proc)
+
+        prev_term = signal.signal(signal.SIGTERM, _handle_signal)
+        prev_int = signal.signal(signal.SIGINT, _handle_signal)
+        try:
+            proc = subprocess.Popen(
+                cmd,
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                text=True,
+                env=env,
+                start_new_session=True,
+            )
+            if interrupted_signal is not None:
+                _terminate_process_group(proc)
+            stdout, stderr = proc.communicate()
+        finally:
+            if proc is not None:
+                _terminate_process_group(proc)
+            signal.signal(signal.SIGTERM, prev_term)
+            signal.signal(signal.SIGINT, prev_int)
+
+    if interrupted_signal is not None:
+        return 128 + interrupted_signal
 
     if proc.returncode != 0:
-        err = (proc.stderr or proc.stdout).strip()
+        err = (stderr or stdout).strip()
         if err:
             print(err, file=sys.stderr)
-        return proc.returncode
+        return 128 - proc.returncode if proc.returncode < 0 else proc.returncode
 
-    out = proc.stdout
     if output_path:
-        Path(output_path).write_text(out, encoding="utf-8")
-    if out:
-        sys.stdout.write(out)
+        Path(output_path).write_text(stdout, encoding="utf-8")
+    if stdout:
+        sys.stdout.write(stdout)
     return 0
 
 

@@ -1,0 +1,11 @@
+# Mira CLI defaults — routed through Devin CLI (free-tier models only)
+llm:
+  provider: codex-cli
+  codex_command: mira-devin-shim
+  codex_timeout_seconds: 300
+  review_reasoning_effort: "off"
+  model: swe-2-flash-medium
+  review_model: swe-2-flash-medium
+  indexing_model: swe-2-flash-medium
+  security_model: swe-1-6-slow
+  fallback_model: swe-1-6-slow

@@ -1,0 +1,20 @@
+[Unit]
+Description=Google Drive mount via rclone
+Documentation=https://rclone.org/commands/rclone_mount/
+After=default.target
+StartLimitIntervalSec=300
+StartLimitBurst=5
+ConditionPathExists=%h/.config/rclone/rclone.conf
+
+[Service]
+Type=notify
+Environment=RCLONE_CONFIG=%h/.config/rclone/rclone.conf
+ExecStartPre=/usr/bin/mkdir -p %h/GoogleDrive
+ExecStart=/bin/sh -c 'bin=rclone; for p in /usr/bin/rclone "%h/.local/share/mise/shims/rclone" /home/linuxbrew/.linuxbrew/bin/rclone; do if [ -x "$p" ]; then bin="$p"; break; fi; done; exec "$bin" mount gdrive: "%h/GoogleDrive" --vfs-cache-mode full --vfs-cache-max-age 72h --vfs-cache-max-size 10G --vfs-read-ahead 64M --dir-cache-time 15m --poll-interval 1m --drive-export-formats docx,xlsx,pptx,svg --cache-dir "%C/rclone" --log-level INFO'
+ExecStop=-/bin/sh -c '/usr/bin/fusermount3 -u "%h/GoogleDrive" || /usr/bin/fusermount3 -uz "%h/GoogleDrive"'
+Restart=on-failure
+RestartSec=10
+TimeoutStopSec=30
+
+[Install]
+WantedBy=default.target

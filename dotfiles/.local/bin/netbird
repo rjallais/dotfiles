@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if [[ -t 0 && -t 1 ]]; then
+    exec_flags=(-it)
+else
+    exec_flags=(-i)
+fi
+
+# Explicit allowlist of supported NetBird CLI environment variables.
+# Forwarded by name only (no values on argv) through run0/sudo and podman exec.
+allowlist=(
+    NB_SETUP_KEY
+    NB_MANAGEMENT_URL
+    NB_ADMIN_URL
+    NB_CONFIG
+    NB_DAEMON_ADDR
+    NB_LOG_LEVEL
+    NB_LOG_FILE
+    NB_INTERFACE_NAME
+    NB_HOSTNAME
+    NB_FORCE_RELAY
+)
+
+present=()
+podman_env=()
+for var in "${allowlist[@]}"; do
+    if [[ -v $var ]]; then
+        present+=("$var")
+        podman_env+=(-e "$var")
+    fi
+done
+
+if command -v run0 >/dev/null 2>&1; then
+    runner=(run0)
+    for var in "${present[@]}"; do
+        runner+=("--setenv=$var")
+    done
+elif command -v sudo >/dev/null 2>&1; then
+    runner=(sudo)
+    if ((${#present[@]} > 0)); then
+        env_csv=$(IFS=,; printf '%s' "${present[*]}")
+        runner+=("--preserve-env=$env_csv")
+    fi
+else
+    echo "run0 or sudo is required to run netbird inside the rootful Podman container" >&2
+    exit 127
+fi
+
+exec "${runner[@]}" -- podman exec "${exec_flags[@]}" "${podman_env[@]}" netbird /usr/local/bin/netbird "$@"

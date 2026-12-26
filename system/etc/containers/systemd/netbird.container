@@ -1,0 +1,31 @@
+[Unit]
+Description=NetBird VPN Client (Podman Quadlet)
+Documentation=https://docs.netbird.io/
+After=network-online.target systemd-resolved.service
+Wants=network-online.target systemd-resolved.service
+
+[Container]
+Image=ghcr.io/netbirdio/netbird:latest
+AutoUpdate=registry
+ContainerName=netbird
+Entrypoint=/usr/local/bin/netbird
+Exec=service run --log-file console
+Network=host
+SecurityLabelDisable=true
+AddCapability=NET_ADMIN NET_RAW BPF SYS_ADMIN SYS_RESOURCE
+AddDevice=/dev/net/tun
+PodmanArgs=--dns=none
+Environment=NB_LOG_FILE=console
+Environment=NB_DAEMON_ADDR=unix:///var/run/netbird.sock
+Volume=/var/lib/netbird:/var/lib/netbird
+Volume=/run/dbus/system_bus_socket:/run/dbus/system_bus_socket
+Volume=/run/systemd/resolve/stub-resolv.conf:/etc/resolv.conf:ro
+
+[Service]
+ExecStartPre=/usr/bin/mkdir -p /var/lib/netbird
+Restart=on-failure
+RestartSec=5
+TimeoutStartSec=120
+
+[Install]
+WantedBy=multi-user.target

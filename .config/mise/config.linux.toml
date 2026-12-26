@@ -20,6 +20,11 @@ disable_tools = ["nu", "nushell", "aqua:nushell/nushell"]
 "~/.config/systemd/user/syncthing.service.d/restart.conf" = { source = "../../dotfiles/.config/systemd/user/syncthing.service.d/restart.conf" }
 "~/.config/systemd/user/zen-filter.service" = { source = "../../dotfiles/.config/systemd/user/zen-filter.service" }
 "~/.config/systemd/user/kanata.service" = { source = "../../dotfiles/.config/systemd/user/kanata.service" }
+"~/.config/systemd/user/rclone-gdrive.service" = { source = "../../dotfiles/.config/systemd/user/rclone-gdrive.service" }
+"~/.local/bin/netbird" = { source = "../../dotfiles/.local/bin/netbird" }
+"~/.config/mira/config.yaml" = { source = "../../dotfiles/.config/mira/config.yaml" }
+"~/.local/bin/mira" = { source = "../../dotfiles/.local/bin/mira" }
+"~/.local/bin/mira-devin-shim" = { source = "../../dotfiles/.local/bin/mira-devin-shim" }
 
 [bootstrap.files."/etc/sysexts-manager/google-chrome.conf"]
 source = "../../system/etc/sysexts-manager/google-chrome.conf"
@@ -33,14 +38,14 @@ owner = "root"
 group = "root"
 mode = "0644"
 
-[bootstrap.files."/etc/sysexts-manager/netbird.conf"]
-source = "../../system/etc/sysexts-manager/netbird.conf"
+[bootstrap.files."/etc/containers/systemd/netbird.container"]
+source = "../../system/etc/containers/systemd/netbird.container"
 owner = "root"
 group = "root"
 mode = "0644"
 
-[bootstrap.files."/etc/sysupdate.docker-ce.d/docker-ce.conf"]
-source = "../../system/etc/sysupdate.docker-ce.d/docker-ce.conf"
+[bootstrap.files."/etc/sysctl.d/90-netbird.conf"]
+source = "../../system/etc/sysctl.d/90-netbird.conf"
 owner = "root"
 group = "root"
 mode = "0644"

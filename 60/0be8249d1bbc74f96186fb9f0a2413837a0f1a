@@ -1,0 +1,16 @@
+dotfiles/.config/mira/config.yaml
+  h_5f9163df4afaee 5,10-11
+dotfiles/.local/bin/mira-devin-shim
+  h_5f9163df4afaee 10,17-18,32-44,48-52,94-113,145,170-202,205,208,211-213
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "600be8249d1bbc74f96186fb9f0a2413837a0f1a",
+  "prompts": {},
+  "humans": {
+    "h_5f9163df4afaee": {
+      "author": "René Jallais <commits@jallais.dev>"
+    }
+  }
+}
